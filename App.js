@@ -3,7 +3,7 @@ import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
 
-// 1️⃣ INLINED TRANSLATIONS: No external file needed anymore!
+
 import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
 
@@ -124,7 +124,6 @@ i18n.use(initReactI18next).init({
   interpolation: { escapeValue: false }
 });
 
-// 2️⃣ SCREEN IMPORTS
 import SplashScreen from './src/screens/SplashScreen';
 import LanguageScreen from './src/screens/LanguageScreen';
 import LoginScreen from './src/screens/LoginScreen';

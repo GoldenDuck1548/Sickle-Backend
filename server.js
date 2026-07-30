@@ -1,4 +1,4 @@
-require('dotenv').config(); // 🔑 FIXED: Always load environment keys first!
+require('dotenv').config(); //load environment keys first
 const express = require('express');
 const cors = require('cors');
 const fs = require('fs');
@@ -10,11 +10,10 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
-// Initialize Together AI safely with an internal direct fallback string block
 const togetherApiKey = process.env.TOGETHER_API_KEY;
 const together = new Together({ apiKey: togetherApiKey });
 
-// 🔐 SECURE MOCK DATABASE: Passwords are saved as unreadable mathematical hashes
+// Passwords are saved as unreadable mathematical hashes
 const usersDatabase = [];
 
 // 🌐 AUTHENTICATION ENDPOINT: Secure Login Handler
@@ -27,34 +26,33 @@ app.post('/api/auth/login', async (req, res) => {
       return res.status(400).json({ success: false, message: "Missing email or password fields." });
     }
 
-    // 1. Locate user by email string
+    //Locate user by email string
     const user = usersDatabase.find(u => u.email.toLowerCase() === email.trim().toLowerCase());
     
-    // 2. Generic Safeguard: If user doesn't exist, stop immediately with a generic message
+    //If user doesn't exist, stop immediately with a generic message
     if (!user) {
       return res.status(401).json({ success: false, message: "Username or password wrong" });
     }
 
-    // 3. Mathematical check: Compare plain text input password with the stored encrypted hash
+    //Compare plain text input password with the stored encrypted hash
     const isMatch = await bcrypt.compare(password, user.passwordHash);
 
     if (!isMatch) {
-      // 🕵️‍♂️ SECURITY INDISTINGUISHABILITY: Returns the exact same error string as above
+      //Returns the exact same error string as above
       return res.status(401).json({ success: false, message: "Username or password wrong" });
     }
 
-    // Login successful
     console.log(`✅ Success: User verified as ${user.username}`);
     return res.status(200).json({ success: true, username: user.username });
 
   } catch (error) {
     console.error("❌ Internal Login Crash Error:", error.message);
-    // 🛡️ THE CRASH SHIELD: Always return valid JSON, even if code bugs out!
+    // Always return valid JSON, even if code bugs out!
     return res.status(500).json({ success: false, message: "Internal server authentication error." });
   }
 });
 
-// 🌐 USER REGISTRATION ENDPOINT: Encrypts plain text before storing
+//Encrypts plain text before storing
 app.post('/api/auth/register', async (req, res) => {
   try {
     const { username, email, password } = req.body;
@@ -63,33 +61,32 @@ app.post('/api/auth/register', async (req, res) => {
       return res.status(400).json({ success: false, message: "All fields are required" });
     }
 
-    // Check if user already exists
+    //Check if user already exists
     const existingUser = usersDatabase.find(u => u.email.toLowerCase() === email.trim().toLowerCase());
     if (existingUser) {
       return res.status(400).json({ success: false, message: "An account with that email already exists." });
     }
 
-    // Scramble the password with 10 salt rounds (mathematical noise)
+    //Scramble the password with 10 salt rounds 
     const salt = await bcrypt.genSalt(10);
     const encryptedPassword = await bcrypt.hash(password, salt);
 
     const newUser = {
       username: username.trim(),
       email: email.trim(),
-      passwordHash: encryptedPassword // 💾 Safe to store in any database file now!
+      passwordHash: encryptedPassword 
     };
 
     usersDatabase.push(newUser);
-    console.log(`👤 New secure profile registered for: ${username}`);
+    console.log(`New secure profile registered for: ${username}`);
     return res.status(201).json({ success: true, username: newUser.username });
 
   } catch (err) {
-    console.error("❌ Registration Crash Error:", err.message);
+    console.error("Registration Crash Error:", err.message);
     return res.status(500).json({ success: false, message: "Internal server registration error." });
   }
 });
 
-// Simple function that scans your text file for keywords matching the user's question
 function searchResearchVault(userQuery) {
   try {
     const vaultPath = path.join(__dirname, 'sickle_cell_research_vault.txt');
@@ -108,7 +105,6 @@ function searchResearchVault(userQuery) {
   }
 }
 
-// 🌐 AI Chatbot lookup endpoint
 app.post('/api/chat', async (req, res) => {
   const userMessage = req.body.message;
   const researchContext = searchResearchVault(userMessage);
