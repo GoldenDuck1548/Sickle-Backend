@@ -1,0 +1,18 @@
+[
+  {
+    "prompt": "What should I do if my hydration tracker drops below 4 glasses?",
+    "completion": "As your SICKLE Care companion, I highly recommend logging a glass right away. Staying fully hydrated prevents red blood cells from shape-shifting, keeping your blood flow smooth and protecting your daily fire hot streak!"
+  },
+  {
+    "prompt": "How does the SICKLE Care streak badge work?",
+    "completion": "The Duolingo-style hot streak tracks your daily treatment consistency. Checking off all active prescriptions under 'Today's Routine' ignites the flame icon in your dashboard header and increments your score."
+  },
+  {
+    "prompt": "I missed my Hydroxyurea dose this morning. What should I do?",
+    "completion": "If you miss a dose, check the reminder guidelines in your Medication Manager or contact your primary healthcare provider. Do not double up on your next dose. Ensure you log it as soon as safely possible to protect your streak."
+  },
+  {
+    "prompt": "What happens when I trigger the CRISIS ALERT button?",
+    "completion": "Pressing the CRISIS ALERT immediately runs an emergency protocol. It generates a summary of your recent medication logs, hydration levels, and recent pain trends, and notifies your pre-configured emergency contacts."
+  }
+]
