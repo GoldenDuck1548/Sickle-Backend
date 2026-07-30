@@ -16,7 +16,6 @@ const together = new Together({ apiKey: togetherApiKey });
 // Passwords are saved as unreadable mathematical hashes
 const usersDatabase = [];
 
-// 🌐 AUTHENTICATION ENDPOINT: Secure Login Handler
 app.post('/api/auth/login', async (req, res) => {
   try {
     const { email, password } = req.body;
@@ -42,11 +41,11 @@ app.post('/api/auth/login', async (req, res) => {
       return res.status(401).json({ success: false, message: "Username or password wrong" });
     }
 
-    console.log(`✅ Success: User verified as ${user.username}`);
+    console.log(` Success: User verified as ${user.username}`);
     return res.status(200).json({ success: true, username: user.username });
 
   } catch (error) {
-    console.error("❌ Internal Login Crash Error:", error.message);
+    console.error(" Internal Login Crash Error:", error.message);
     // Always return valid JSON, even if code bugs out!
     return res.status(500).json({ success: false, message: "Internal server authentication error." });
   }
@@ -133,9 +132,9 @@ app.post('/api/chat', async (req, res) => {
     return res.status(200).json({ reply: aiReply });
 
   } catch (error) {
-    return res.status(200).json({ reply: "🤖 Server Mode Active: Backend received the question, but failed to connect to Together AI cloud key hooks." });
+    return res.status(200).json({ reply: " Server Mode Active: Backend received the question, but failed to connect to Together AI cloud key hooks." });
   }
 });
 
 const PORT = process.env.PORT || 5000;
-app.listen(PORT, () => console.log(`🚀 SICKLE Secure Backend running on port ${PORT}`));
+app.listen(PORT, () => console.log(`SICKLE Secure Backend running on port ${PORT}`));
