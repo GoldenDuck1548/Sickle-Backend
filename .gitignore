@@ -39,3 +39,12 @@ yarn-error.*
 # generated native folders
 /ios
 /android
+
+# Block local environment variables secrets file
+.env
+
+# Block heavy third-party code installation folders
+node_modules/
+
+# Exception for example env file
+!.env.example

@@ -3,15 +3,15 @@ const express = require('express');
 const cors = require('cors');
 const fs = require('fs');
 const path = require('path');
-const Together = require('together-ai');
+const Groq = require('groq-sdk');
 const bcrypt = require('bcrypt'); 
 
 const app = express();
 app.use(cors());
 app.use(express.json());
 
-const togetherApiKey = process.env.TOGETHER_API_KEY;
-const together = new Together({ apiKey: togetherApiKey });
+const groqApiKey = process.env.GROQ_API_KEY;
+const groq = new Groq({ apiKey: process.env.GROQ_API_KEY });
 
 // Passwords are saved as unreadable mathematical hashes
 const usersDatabase = [];
@@ -19,34 +19,19 @@ const usersDatabase = [];
 app.post('/api/auth/login', async (req, res) => {
   try {
     const { email, password } = req.body;
-    console.log(`🔑 Login attempt incoming for: ${email}`);
-
     if (!email || !password) {
       return res.status(400).json({ success: false, message: "Missing email or password fields." });
     }
-
-    //Locate user by email string
     const user = usersDatabase.find(u => u.email.toLowerCase() === email.trim().toLowerCase());
-    
-    //If user doesn't exist, stop immediately with a generic message
     if (!user) {
       return res.status(401).json({ success: false, message: "Username or password wrong" });
     }
-
-    //Compare plain text input password with the stored encrypted hash
     const isMatch = await bcrypt.compare(password, user.passwordHash);
-
     if (!isMatch) {
-      //Returns the exact same error string as above
       return res.status(401).json({ success: false, message: "Username or password wrong" });
     }
-
-    console.log(` Success: User verified as ${user.username}`);
     return res.status(200).json({ success: true, username: user.username });
-
   } catch (error) {
-    console.error(" Internal Login Crash Error:", error.message);
-    // Always return valid JSON, even if code bugs out!
     return res.status(500).json({ success: false, message: "Internal server authentication error." });
   }
 });
@@ -106,16 +91,24 @@ function searchResearchVault(userQuery) {
 
 app.post('/api/chat', async (req, res) => {
   const userMessage = req.body.message;
+  console.log(`Processing AI Request for query: "${userMessage}"`);
+
   const researchContext = searchResearchVault(userMessage);
 
   try {
-    const response = await together.chat.completions.create({
-      model: "meta-llama/Llama-3-70b-chat",
+    const response = await groq.chat.completions.create({
+      model: "llama-3.3-70b-versatile", 
       messages: [
         { 
           role: "system", 
           content: `You are a professional, compassionate medical assistant inside the SICKLE Care app. 
-          Your primary job is to translate complex medical research into simple, everyday language. Use research: ${researchContext}` 
+          Your primary job is to translate complex medical research into simple, everyday language that a patient or child can easily understand.
+          
+          STRICT RULES:
+          1. Break down advanced terms (e.g., instead of just saying 'vaso-occlusive crisis', explain that it means 'blood cells getting stuck in small vessels and causing pain').
+          2. Keep sentences short, comforting, and clear.
+          3. Use bullet points if listing symptoms or care steps so it is highly readable.
+          4. Use the following verified research context to build your answers accurately: ${researchContext}` 
         },
         { role: "user", content: userMessage }
       ],
@@ -126,15 +119,16 @@ app.post('/api/chat', async (req, res) => {
     if (response && response.choices && response.choices[0] && response.choices[0].message) {
       aiReply = response.choices[0].message.content;
     } else {
-      aiReply = "I am processing that information, but I ran into a parsing issue.";
+      aiReply = "I am processing that information, but I ran into a parsing layout issue.";
     }
 
     return res.status(200).json({ reply: aiReply });
 
   } catch (error) {
-    return res.status(200).json({ reply: " Server Mode Active: Backend received the question, but failed to connect to Together AI cloud key hooks." });
+    console.error(" Live Cloud AI Exception Error:", error.message);
+    return res.status(200).json({ reply: `Cloud AI Connection error: ${error.message}. Please double-check that your private key string is typed correctly inside your .env file layout layer.` });
   }
 });
 
-const PORT = process.env.PORT || 5000;
+const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => console.log(`SICKLE Secure Backend running on port ${PORT}`));
