@@ -147,6 +147,7 @@ export default function App() {
         <Stack.Screen name="Settings" component={SettingsScreen} />
         <Stack.Screen name="Achievements" component={AchievementsScreen} />
         <Stack.Screen name="AiChat" component={AiChatScreen} />
+        <Stack.Screen name= "Editprof" component={EditProfileScreen} />
       </Stack.Navigator>
     </NavigationContainer>
   );
